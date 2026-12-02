@@ -333,7 +333,7 @@
     function fact(k, v) { if (v) { facts.appendChild(el("dt", { text: k })); facts.appendChild(el("dd", { text: v })); } }
     fact("Role", [j.seat, j.seniority].filter(Boolean).join(" · "));
     fact("Salary", j.salary);
-    fact("Source", ({ greenhouse: "Employer site", lever: "Employer site", ashby: "Employer site", mcf: "MyCareersFuture", linkedin: "LinkedIn", telegram: "Telegram (Talent@Web3)", hermes: "Old Hermes search" })[j.source] || j.source);
+    fact("Source", ({ greenhouse: "Employer site", lever: "Employer site", ashby: "Employer site", workable: "Employer site", recruitee: "Employer site", breezy: "Employer site", bamboohr: "Employer site", mcf: "MyCareersFuture", linkedin: "LinkedIn", telegram: "Telegram (Talent@Web3)", hermes: "Old Hermes search" })[j.source] || j.source);
     fact("Posted", j.posted ? j.posted + " (" + ago(j.posted) + ")" : "");
     fact("Found", j.found);
     if (j.open === false) fact("Status", "Closed" + (j.closed_on ? " (noticed " + j.closed_on + ")" : ""));
