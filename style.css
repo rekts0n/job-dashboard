@@ -80,6 +80,9 @@ input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px s
 .tag.new { background: var(--accent); color: #0b1220; border-color: var(--accent); }
 .tag.cv { color: var(--green); border-color: rgba(63,207,142,.45); }
 .tag.closed { color: var(--red); border-color: rgba(240,113,120,.45); }
+.tag.near { color: var(--muted); border-style: dashed; }
+.nearbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  font-size: 13px; color: var(--muted); border: 1px dashed var(--line, rgba(255,255,255,.15)); border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; }
 .tag.st { color: var(--violet); border-color: rgba(181,156,255,.45); }
 
 .detail { border-top: 1px solid var(--line); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
