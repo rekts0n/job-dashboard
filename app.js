@@ -317,7 +317,7 @@
   function tailorUrl(j) {
     if (!P.repo) return null;
     var title = "Tailor CV: " + j.title + " @ " + j.company;
-    var body = "Job ID: " + j.id + "\nPosting: " + j.url + "\n\nSubmit this issue to generate a tailored CV (takes about 3 minutes).\n" +
+    var body = "Job ID: " + j.id + "\nPosting: " + j.url + "\n\nSubmit this issue to request a tailored CV. Claude writes it in the next morning run (about 09:30 Singapore time).\n" +
       "Optional: write anything the AI should emphasise below this line.\n---\n";
     return "https://github.com/" + P.repo + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
   }
@@ -353,7 +353,7 @@
       acts2.appendChild(el("button", { class: "btn" + (on ? " on-" + x[0] : ""), on: { click: function () { setStatus(j, on ? null : x[0]); } } }, x[1]));
     });
     d.appendChild(acts2);
-    if (tu && !j.legacy && !j.cv) d.appendChild(el("p", { class: "hint", text: "Jobs scoring 75+ get a tailored CV automatically each morning. For this one, “Tailor my CV” opens a pre-filled GitHub page: press Submit and the CV appears here in about 3–5 minutes." }));
+    if (tu && !j.legacy && !j.cv) d.appendChild(el("p", { class: "hint", text: "Jobs scoring 75+ get a tailored CV automatically each morning. For this one, “Tailor my CV” opens a pre-filled GitHub page (sign in to GitHub first: the repository is private, so it shows “404” when you aren’t signed in). Press Submit and the CV appears here after the next morning run, about 09:30 Singapore time." }));
     return d;
   }
 
