@@ -67,6 +67,13 @@
     if (e.s || e.note) S.st[j.id] = e; else delete S.st[j.id];
     saveSite(); renderAll();
   }
+  // Near misses you move into "To review" (saved in this browser, like your statuses).
+  function pinned(j) { return !!(S.pin || {})[j.id]; }
+  function setPinned(j, on) {
+    S.pin = S.pin || {};
+    if (on) S.pin[j.id] = todayStr(); else delete S.pin[j.id];
+    saveSite(); renderAll();
+  }
   function setNote(j, note) {
     var e = S.st[j.id] || { at: {} };
     if (note) e.note = note; else delete e.note;
@@ -211,8 +218,10 @@
   // ---------- selections ----------
   function jobs() { return (P && P.jobs) || []; }
   function isMatch(j) { return !j.legacy && (j.score || 0) >= (P.min_score || 60); }
+  function isNear(j) { return !j.legacy && !isMatch(j) && (j.score || 0) >= (P.near_miss_score || 45); }
+  function hiddenNear() { return jobs().filter(function (j) { return isNear(j) && !pinned(j) && j.open !== false && !stOf(j); }); }
   function todo() {
-    return jobs().filter(function (j) { return isMatch(j) && j.open !== false && !stOf(j); })
+    return jobs().filter(function (j) { return (isMatch(j) || pinned(j)) && j.open !== false && !stOf(j); })
       .sort(function (a, b) { return (b.score - a.score) || ((b.found || "") > (a.found || "") ? 1 : -1); });
   }
   function shortlist() { return jobs().filter(function (j) { return stOf(j) === "shortlist"; }).sort(byScore); }
@@ -277,6 +286,17 @@
       ? "Best matches first. Tap a job for details. Anything you shortlist, apply to, or mark “Not for me” leaves this list."
       : ui.view === "all" ? list.length + " jobs" : "";
     var box = $("list"); box.textContent = "";
+    var near = ui.view === "todo" ? hiddenNear() : [];
+    if (near.length) {
+      var newest = near.filter(function (j) { return (daysSince(j.found) || 0) <= 7; }).length;
+      box.appendChild(el("div", { class: "nearbar" },
+        el("span", { text: near.length + " near miss" + (near.length === 1 ? "" : "es") + " (score " + (P.near_miss_score || 45) + "–" + ((P.min_score || 60) - 1) + ")" +
+          (near.length === 1 ? " isn’t" : " aren’t") + " shown here" + (newest ? ", " + newest + " of them from the last week" : "") +
+          ". Open one and tap “Move to To review” to keep it in this list." }),
+        el("button", { class: "btn quiet", on: { click: function () {
+          ui.view = "all"; store("view", "all"); ui.fNear = true; $("fNear").checked = true; renderReview();
+        } } }, "See near misses")));
+    }
     if (!list.length) {
       box.appendChild(ui.view === "todo"
         ? el("div", { class: "empty" }, el("b", { text: "You're all caught up." }), "New matches appear here after each daily run (around 9am).")
@@ -295,6 +315,7 @@
     var tags = el("span", { class: "tags" },
       isNew(j) && !s ? el("span", { class: "tag new", text: "new" }) : null,
       j.cv ? el("span", { class: "tag cv", text: "CV ready" }) : null,
+      isNear(j) ? el("span", { class: "tag near", text: pinned(j) ? "near miss · moved here" : "near miss" }) : null,
       j.open === false ? el("span", { class: "tag closed", text: "closed" }) : null,
       s && s !== "skip" && ui.view !== "shortlist" ? el("span", { class: "tag st", text: s === "shortlist" ? "shortlisted" : s }) : null,
       j.legacy ? el("span", { class: "tag", text: "old" }) : null);
@@ -352,6 +373,11 @@
       var on = s === x[0] || (x[0] === "applied" && APP_STAGES[s]);
       acts2.appendChild(el("button", { class: "btn" + (on ? " on-" + x[0] : ""), on: { click: function () { setStatus(j, on ? null : x[0]); } } }, x[1]));
     });
+    if (isNear(j) && !s) {
+      var pin = pinned(j);
+      acts2.appendChild(el("button", { class: "btn" + (pin ? " on-shortlist" : ""), on: { click: function () { setPinned(j, !pin); } } },
+        pin ? "Remove from To review" : "Move to To review"));
+    }
     d.appendChild(acts2);
     if (tu && !j.legacy && !j.cv) d.appendChild(el("p", { class: "hint", text: "Jobs scoring 75+ get a tailored CV automatically each morning. For this one, “Tailor my CV” opens a pre-filled GitHub page (sign in to GitHub first: the repository is private, so it shows “404” when you aren’t signed in). Press Submit and the CV appears here after the next morning run, about 09:30 Singapore time." }));
     return d;
